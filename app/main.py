@@ -57,9 +57,6 @@ def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
 
-    for choice in chat.choices:
-        print(choice)
-
     choice = chat.choices[0]
     if choice.message.tool_calls:
         for tool_call in choice.message.tool_calls:
