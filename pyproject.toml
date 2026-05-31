@@ -1,7 +1,32 @@
 [project]
-name = "codecrafters-claude-code"
+name = "ai-loop-demo"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "openai>=2.15.0",
 ]
+
+[tool.ruff]
+line-length = 122
+
+target-version = "py314"
+
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+# E/F = Flake8 errors/warnings, I = isort (import sorting), B = flake8-bugbear
+select = ["E", "F", "I", "B"]
+
+ignore = ["E501"] # e.g., ignore line-length violations if you want them soft-capped
+
+[tool.ruff.format]
+quote-style = "preserve"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
