@@ -1,3 +1,6 @@
+import os
+import sys
+import subprocess
 import json
 from app.exceptions import InvalidArguments
 from openai.types.chat import ChatCompletionMessageFunctionToolCall
@@ -9,10 +12,12 @@ logger = logging.getLogger(__name__)
 
 ToolCallType = ChatCompletionMessageCustomToolCall | ChatCompletionMessageFunctionToolCall
 
+SAFE_MODE = os.getenv('SAFE_MODE', default='false').lower() == 'true'
 
 class Functions:
     READ = 'Read'
     Write = 'Write'
+    Bash = 'Bash'
 
 
 TOOLS = [
@@ -48,6 +53,18 @@ TOOLS = [
             },
         },
     },
+    {
+        'type': 'function',
+        'function': {
+            'name': Functions.Bash,
+            'description': 'Execute a shell command',
+            'parameters': {
+                'type': 'object',
+                'required': ['command'],
+                'properties': {'command': {'type': 'string', 'description': 'The command to execute'}},
+            },
+        },
+    },
 ]
 
 
@@ -80,9 +97,34 @@ def process_write(tool_call: ToolCallType):
     return 'done'
 
 
+def process_bash_command(tool_call: ToolCallType) -> str:
+    parsed = _parse_tool_call(tool_call)
+    command = parsed.get('command')
+    if not command:
+        raise InvalidArguments()
+    if SAFE_MODE:
+        print(f'about to run command:\n{command}')
+        print('continue? y/n')
+        response = input()
+        if response != 'y':
+            sys.exit(1)
+    result = subprocess.run(command, capture_output=True, text=True, check=False, shell=True)
+    print('stdout:')
+    print(result.stdout)
+    return json.dumps(
+        {
+            'stdout': result.stdout,
+            'stderr': result.stderr,
+            'return_code': result.returncode,
+        }
+    )
+
+
 def process_tool_call(tool_call: ToolCallType):
     logger.debug(f'Processing tool call: {tool_call.function.name=} {tool_call.function.arguments}')
     if tool_call.function.name == Functions.READ:
         return process_read(tool_call)
     if tool_call.function.name == Functions.Write:
         return process_write(tool_call)
+    if tool_call.function.name == Functions.Bash:
+        return process_bash_command(tool_call)
