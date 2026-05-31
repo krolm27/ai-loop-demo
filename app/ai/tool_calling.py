@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 ToolCallType = ChatCompletionMessageCustomToolCall | ChatCompletionMessageFunctionToolCall
 
-SAFE_MODE = os.getenv('SAFE_MODE', default='false').lower() == 'true'
+SAFE_MODE = os.getenv('SAFE_MODE', default='true').lower() == 'true'
 
 class Functions:
     READ = 'Read'

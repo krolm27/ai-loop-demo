@@ -1,34 +1,53 @@
-[![progress-banner](https://backend.codecrafters.io/progress/claude-code/bbdef4e5-1faa-4a25-9539-1f57c9fcf535)](https://app.codecrafters.io/users/krolm27?r=2qF)
+# AI Agent with Local Tool Execution
 
-This is a starting point for Python solutions to the
-["Build Your own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
+An implementation of an AI agent that can interact with your local file system and execute shell commands using LLM tool-calling capabilities. This agent uses an agentic loop to process user queries, decide which tools to use, execute them, and observe the results to continue the conversation until a final response is reached.
 
-Claude Code is an AI coding assistant that uses Large Language Models (LLMs) to
-understand code and perform actions through tool calls. In this challenge,
-you'll build your own Claude Code from scratch by implementing an LLM-powered
-coding assistant.
+## Features
 
-Along the way you'll learn about HTTP RESTful APIs, OpenAI-compatible tool
-calling, agent loop, and how to integrate multiple tools into an AI assistant.
+- **Agentic Loop**: Automatically handles multi-step reasoning and tool-calling sequences.
+- **File System Access**:
+  - `Read`: Read the contents of any file on your system.
+  - `Write`: Write content to a specified file.
+- **System Integration**:
+  - `Bash`: Execute arbitrary shell commands directly on your machine.
+- **OpenAI-Compatible**: Works with any provider supporting the OpenAI API format (e.g., OpenRouter, OpenAI, Anthropic via proxies).
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Prerequisites
 
-# Passing the first stage
+- Python 3.x
+- An OpenAI-compatible model like local gemma or API key (e.g., from [OpenRouter](https://openrouter.ai/)).
 
-The entry point for your `claude-code` implementation is in `app/main.py`. Study
-and uncomment the relevant code, and submit to pass the first stage:
+## Setup
 
-```sh
-codecrafters submit
+1.  **Install Dependencies**:
+    Use `uv` or `pip` to install the required packages.
+    ```bash
+    pip install openai httpx
+    ```
+
+2.  **Configure Environment Variables**:
+    Set the following environment variables to configure the agent:
+
+    | Variable | Description | Default |
+    |----------|-------------|---------|
+    | `OPENROUTER_API_KEY` | Your API key for the LLM provider. | *Required* |
+    | `OPENROUTER_BASE_URL` | The base URL for the API provider. | `https://openrouter.ai/api/v1` |
+    | `AI_MODEL` | The model to use for the agent. | `anthropic/claude-haiku-4.5` |
+    | `SAFE_MODE` | the agent will prompt for confirmation before running bash commands. You can override it |
+
+    Example for Unix/macOS:
+    ```bash
+    export OPENROTE_API_KEY="your_api_key_here"
+    ```
+
+## Usage
+
+Run the agent by passing a prompt via the `-p` (prompt) argument:
+
+```bash
+python -m app.main -p "Read the contents of README.md and summarize it."
 ```
 
-# Stage 2 & beyond
+## ⚠ Security Warning
 
-Note: This section is for stages 2 and beyond.
-
-1. Ensure you have `uv` installed locally.
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `app/main.py`.
-3. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+**This agent can execute arbitrary shell commands on your system.**
