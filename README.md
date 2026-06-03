@@ -20,7 +20,11 @@ An implementation of an AI agent that can interact with your local file system a
 ## Setup
 
 1.  **Install Dependencies**:
-    Use `uv` or `pip` to install the required packages.
+    The recommended way is to use `uv`:
+    ```bash
+    uv sync
+    ```
+    Alternatively, you can use `pip`:
     ```bash
     pip install openai httpx
     ```
@@ -33,7 +37,7 @@ An implementation of an AI agent that can interact with your local file system a
     | `OPENROUTER_API_KEY` | Your API key for the LLM provider. | *Required* |
     | `OPENROUTER_BASE_URL` | The base URL for the API provider. | `https://openrouter.ai/api/v1` |
     | `AI_MODEL` | The model to use for the agent. | `anthropic/claude-haiku-4.5` |
-    | `SAFE_MODE` | the agent will prompt for confirmation before running bash commands. You can override it |
+    | `SAFE_MODE` | the agent will prompt for confirmation before running bash commands. You can override it | `false` |
 
     Example for Unix/macOS:
     ```bash
